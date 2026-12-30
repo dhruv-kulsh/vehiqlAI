@@ -7,7 +7,7 @@ Vehiql is a car listing and admin dashboard Next.js application with built-in AI
 - Browse and filter car listings (search, make, body type, fuel type, transmission, price range, sort).
 - Pagination-enabled car listing with server-side pagination.
 - Admin panel to add new cars, upload images and manage inventory.
-- AI-powered image analysis: upload an image and extract car details (make, model, year, color, mileage, transmission, fuel type, price estimate, description, confidence). Supported via Gemini or OpenAI depending on configuration.
+- AI-powered image analysis: upload an image and extract car details (make, model, year, color, mileage, transmission, fuel type, price estimate, description, confidence) using OpenAI.
 - Image storage using Supabase storage buckets and public URLs for serving images.
 - Authentication powered by Clerk for admin and user flows.
 - Prisma ORM for database models and migrations.
@@ -21,7 +21,7 @@ Prerequisites:
 - A Postgres database (local or hosted) for Prisma
 - Supabase project (for image storage)
 - Clerk project for authentication
-- (Optional) OpenAI or Google Generative API credentials for AI features
+- (Optional) OpenAI API credentials for AI features
 
 1. Install dependencies
 
@@ -45,7 +45,7 @@ DIRECT_URL="postgresql://..." # optional for migrations
 NEXT_PUBLIC_SUPABASE_URL=https://your-supabase-url.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=sb_publishable_...
 
-GEMINI_API_KEY=AIza...            # Google Generative API key (if using Gemini)
+OPENAI_API_KEY=sk-...             # OpenAI API key for image analysis
 
 
 3. Prisma setup (local dev)
@@ -93,7 +93,7 @@ Deployed site: https://your-deployed-site.example.com
 ## Troubleshooting
 
 - Pagination not showing: the pagination UI is only rendered when there are more pages than the configured page limit. Reduce `limit` in `app/(main)/cars/_components/cars-listing.jsx` to test pagination locally.
-- AI extraction errors: ensure the API key (Gemini or OpenAI) is valid, billing enabled, and the chosen model supports vision. Use the helper scripts in `scripts/` to list models or test the key.
+- AI extraction errors: ensure `OPENAI_API_KEY` is valid, billing is enabled, and the configured model supports vision. Use the helper scripts in `scripts/` to list models or test the key.
 - Images not uploading: confirm `NEXT_PUBLIC_SUPABASE_URL` and Supabase service keys are set and that the `car-images` bucket exists and is public (or adjust code to generate signed URLs).
 
 ## Useful commands

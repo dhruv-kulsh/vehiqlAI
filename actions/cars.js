@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenAI } from "@google/genai";
+import OpenAI from "openai";
 import { db } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase.js";
@@ -20,14 +20,11 @@ export async function processCarImageWithAI(file) {
 
     try {
 
-        if (!process.env.GEMINI_API_KEY) {
-            throw new Error("Gemini API key is not configured");
+        if (!process.env.OPENAI_API_KEY) {
+            throw new Error("OpenAI API key is not configured");
         }
 
-        const ai = new GoogleGenAI({
-            apiKey: process.env.GEMINI_API_KEY,
-            apiVersion: "v1",
-        });
+        const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
         const base64Image = await fileToBase64(file);
 
@@ -67,17 +64,18 @@ export async function processCarImageWithAI(file) {
         // const avail_models = await ai.models.list();
         // console.log(avail_models);
 
-        const result = await ai.models.generateContent({
-            model: "models/gemini-2.5-flash",
-            contents: [
+        const result = await ai.chat.completions.create({
+            model: "gpt-4o-mini",
+            response_format: { type: "json_object" },
+            messages: [
                 {
                     role: "user",
-                    parts: [
-                        { text: prompt },
+                    content: [
+                        { type: "text", text: prompt },
                         {
-                            inlineData: {
-                                data: base64Image,
-                                mimeType: file.type,
+                            type: "image_url",
+                            image_url: {
+                                url: `data:${file.type};base64,${base64Image}`,
                             },
                         },
                     ],
@@ -85,7 +83,10 @@ export async function processCarImageWithAI(file) {
             ],
         });
 
-        const text = result.text;
+        const text = result.choices[0]?.message.content;
+        if (!text) {
+            throw new Error("OpenAI returned an empty response");
+        }
 
         const cleanedText = text.replace(/```(?:json)?/g, "").trim();
         console.log("cleanedText", cleanedText);
@@ -129,7 +130,7 @@ export async function processCarImageWithAI(file) {
             };
         }
     } catch (error) {
-        throw new Error("Gemini API Error: " + error.message);
+        throw new Error("OpenAI API Error: " + error.message);
     }
 }
 
